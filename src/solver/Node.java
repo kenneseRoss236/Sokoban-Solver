@@ -2,12 +2,12 @@ package solver;
 
 public class Node {
 
-    public final int x, y;              // loc ng bot
-    public final int[] boxes;           // loc ng boxes (array of coordinates)
-    public final Node parent;           // previous state
-    public final char move;             // move that led to this state
-    public final int g;                 // cost so far
-    public int h;                       // heauristic placeholder 
+    private final int x, y;              // loc ng bot
+    private final int[] boxes;           // loc ng boxes (array of coordinates)
+    private final Node parent;           // previous state
+    private final char move;             // move that led to this state
+    private final int g;                 // cost so far
+    private int h;                       // heauristic placeholder 
 
     public Node(int x, int y, int[] boxes, Node parent, char move, int g) {
         this.x = x;
