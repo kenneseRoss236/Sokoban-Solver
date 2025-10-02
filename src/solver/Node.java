@@ -1,7 +1,5 @@
 package solver;
 
-import java.util.*;
-
 public class Node {
 
     public final int x, y;              // loc ng bot
@@ -20,5 +18,10 @@ public class Node {
         this.g = g;
     }
 
+    public char getMove(Node node){
+        return node.move;
+    }
 
 }
+
+
