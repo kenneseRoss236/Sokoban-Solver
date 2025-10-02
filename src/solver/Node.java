@@ -18,8 +18,12 @@ public class Node {
         this.g = g;
     }
 
-    public char getMove(Node node){
-        return node.move;
+    public char getMove(){
+        return move;
+    }
+
+    public Node getParent(){
+        return parent;
     }
 
 }
