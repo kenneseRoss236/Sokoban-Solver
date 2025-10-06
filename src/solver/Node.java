@@ -1,5 +1,7 @@
 package solver;
 
+import java.util.Arrays;
+
 public class Node {
 
     private final int x, y;              // loc ng bot
@@ -17,15 +19,29 @@ public class Node {
         this.move = move;
         this.g = g;
     }
-
+//getters and setters
     public char getMove(){
         return move;
     }
-
     public Node getParent(){
         return parent;
     }
+//UPDATES
+   //more getters
+    public int getX() { return x; }
+    public int getY() { return y; }
+    public int[] getBoxes() { return Arrays.copyOf(boxes, boxes.length); }
+    public int getG() { return g; }
+    public int getH() { return h; }
+    public void setH(int h) { this.h = h; } //need setter for heuristics
 
+    //For A* I just used A* formula F() = g() + h()
+    public int getF() { return g + h; }
+
+    //
 }
+
+
+
 
 
