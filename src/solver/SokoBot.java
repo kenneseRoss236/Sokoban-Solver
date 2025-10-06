@@ -25,30 +25,26 @@ public class SokoBot {
   //trace path method helper
     
   // iterative version
-  public String getPath(Node goalState) {
-        StringBuilder path = new StringBuilder();
-        Node current = goalState;
-
-        while (current.getParent() != null) {
-            path.append(current.getMove());
-            current = current.getParent();
-        }
-
-        return path.reverse().toString();
-    }
+  public String getPath1(Node goalState) {
+      StringBuilder path = new StringBuilder();
+      Node current = goalState;
+      
+      while (current.getParent() != null) {
+          path.insert(0, current.getMove()); // Add moves in reverse order
+          current = current.getParent();
+      }
+      
+      return path.toString();
+  }
 
   // recursive version
   public String getPath2(Node goalState) {
-    String path = "";
 
-    if (goalState.getParent() == null){
-      return path;
-    }
-    else{
-      path = getPath(goalState.getParent()) + goalState.getMove();
-      return path;
+    if (goalState.getParent() == null){ // starting node
+      return ""; 
     }
 
+    return getPath2(goalState.getParent()) + goalState.getMove();
   }
  
 
