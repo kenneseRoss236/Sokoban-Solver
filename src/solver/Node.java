@@ -1,20 +1,22 @@
 package solver;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Node {
 
     private final int x, y;              // loc ng bot
-    private final int[] boxes;           // loc ng boxes (array of coordinates)
+    private final List<Coordinate> boxes;           // loc ng boxes (array of coordinates)
     private final Node parent;           // previous state
     private final char move;             // move that led to this state
     private final int g;                 // cost so far
     private int h;                       // heauristic placeholder 
 
-    public Node(int x, int y, int[] boxes, Node parent, char move, int g) {
+    public Node(int x, int y, List<Coordinate> boxes, Node parent, char move, int g) {
         this.x = x;
         this.y = y;
-        this.boxes = boxes;
+        this.boxes = new ArrayList<>(boxes);
         this.parent = parent;
         this.move = move;
         this.g = g;
@@ -30,7 +32,7 @@ public class Node {
    //more getters
     public int getX() { return x; }
     public int getY() { return y; }
-    public int[] getBoxes() { return Arrays.copyOf(boxes, boxes.length); }
+    public List<Coordinate> getBoxes() { return new ArrayList<>(boxes); }
     public int getG() { return g; }
     public int getH() { return h; }
     public void setH(int h) { this.h = h; } //need setter for heuristics
