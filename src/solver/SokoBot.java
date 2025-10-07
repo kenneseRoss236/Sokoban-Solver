@@ -148,7 +148,43 @@ public class SokoBot {
         }
         return true;
     }
-    
+
+    //check if the game is deadlocked
+    private boolean isDeadlocked(){
+        //will implement
+        //check if box is in corner, (other criteria)
+        return false;
+    }
+
+    //A* solve implementation
+    private String solve(char map[][]){
+        //Initialize player positions and game state first
+        int playerX = -1, playerY = -1;
+        List<Coordinate> boxes = new java.util.ArrayList<>();
+
+        for (int y = 0; y < map.length; y++) {
+            for (int x = 0; x < map[y].length; x++) {
+                char cell = map[y][x];
+
+                if (cell == '@' || cell == '+') { // player
+                    playerX = x;
+                    playerY = y;
+                } else if (cell == '$' || cell == '*') { // box
+                    boxes.add(new Coordinate(x, y));
+                }
+            }
+        }
+        //Apply starting state details to starting node
+        List<Coordinate> goals = extractGoalStates(); // im assuming we need this
+        Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
+        startNode.setH(0); //placeholder since idk yet pero 0 nman ata
+
+        return ""; //placeholder
+    }
+
+    private List<Coordinate> extractGoalStates() {
+
+    }
 
 
 }
