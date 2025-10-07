@@ -48,7 +48,7 @@ public class SokoBot {
         return getPath2(goalState.getParent()) + goalState.getMove();
     }
 
-    //move node function
+    //move node function (will cleanup comments after)
     /*
         -moves the player in the given direction if the move is valid
          returns the new node representing the game state after the move
@@ -135,9 +135,22 @@ public class SokoBot {
         newBoxes.remove(boxToPush);   // remove old box position
         newBoxes.add(newBoxPosition); // add updated position
 
-        //same return command as if box to push == null
+        //same return command as: if box to push == null
         return new Node(nextX, nextY, newBoxes, currentNode, moveDirection, currentNode.getG() + 1);
     }
+
+    //check if the game is solved
+    private boolean isSolved(Node node, char map[][]){
+        for (Coordinate box: node.getBoxes()){
+            if(map[box.getY()][box.getX()] != '.'){
+                return false;
+            }
+        }
+        return true;
+    }
+    
+
+
 }
 
 
