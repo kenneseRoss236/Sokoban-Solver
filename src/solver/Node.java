@@ -38,7 +38,7 @@ public class Node {
     public void setH(int h) { this.h = h; } //need setter for heuristics
 
     //For A* I just used A* formula F() = g() + h()
-    public int getF() { return g + h; }
+    public double getF() { return g + h; }
 
     //
 }
