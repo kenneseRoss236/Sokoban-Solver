@@ -1,11 +1,7 @@
 package solver;
 
 
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.*;
 
 public class SokoBot {
 
@@ -23,7 +19,7 @@ public class SokoBot {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        String solution = solve(mapData);
+        String solution = solve(mapData, itemsData);
         return solution;
     }
 
@@ -145,9 +141,14 @@ public class SokoBot {
     }
 
     //check if the game is solved
-    private boolean isSolved(Node node, char map[][]){
-        for (Coordinate box: node.getBoxes()){
-            if(map[box.getY()][box.getX()] != '.'){
+    //UPDATED: added item data check
+    private boolean isSolved(Node node, char[][] map, char[][] items) {
+        for (Coordinate box : node.getBoxes()) {
+            char mapCell = map[box.getY()][box.getX()];
+            char itemCell = items[box.getY()][box.getX()];
+
+            // box is solved if on goal
+            if (mapCell != '.' && itemCell != '*') {
                 return false;
             }
         }
@@ -223,16 +224,16 @@ public class SokoBot {
     }
 
     //A* solve implementation
-    private String solve(char map[][]){
+    private String solve(char map[][], char items[][]){
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
-        List<Coordinate> boxes = new java.util.ArrayList<>();
-        String solution = "";
+        List<Coordinate> boxes = new ArrayList<>();
+
         System.out.println("Initialization works");
 
-        for (int y = 0; y < map.length; y++) {
-            for (int x = 0; x < map[y].length; x++) {
-                char cell = map[y][x];
+        for (int y = 0; y < items.length; y++) {
+            for (int x = 0; x < items[y].length; x++) {
+                char cell = items[y][x];
 
                 if (cell == '@' || cell == '+') { // player
                     playerX = x;
@@ -244,32 +245,33 @@ public class SokoBot {
         }
         //Apply starting state details to starting node
         List<Coordinate> goals = getGoalStates(map); // im assuming we need this
+        Heuristic heuristic = new Heuristic();
+
+        //initialize starting node
         Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
-        startNode.setH(0); //placeholder since idk yet pero 0 nman ata
+        //startNode.setH(0); //placeholder since idk yet pero 0 nman ata
 
         //Open and closed list
         PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
+        Set<Node> closedList = new HashSet<>(); //closed list
 
-        PriorityQueue<Node> closedList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //closed list
-
-        openList.add(startNode);
+        openList.add(startNode); //override equals works here (check node class)
         System.out.println("This works");
 
-        HashMap<Node, boolean> closedList = new HashMap<Node, boolean>();
-        
-        
         while (!openList.isEmpty()) {
-            Node currentNode = openList.peek();
-            Node bestNode = currentNode;
-            char bmove = 'l';
+            Node currentNode = openList.poll();
 
-          // if(isSolved(currentNode, map)){ // This currently always returns true even if it isn't
-           //    return getPath1(currentNode);
-           //}
+            //must remove first node from priroity queue since thats the one with the lowest cost
+            if (closedList.contains(currentNode)) //override hashCode works here
+                continue;
 
+            closedList.add(currentNode);
+
+            if(isSolved(currentNode, map, items)){ // This currently always returns true even if it isn't
+               return getPath1(currentNode);
+            }
 
             //Generate Expandable Neighbors/Nodes
-
             char[] moves = { 'u', 'd', 'l', 'r'};
 
             for(char move: moves){
@@ -280,42 +282,14 @@ public class SokoBot {
 
                 if(isDeadlocked(next, map))
                     continue;
-                    
+
+                //set heuristic of next node and add to current list
+                next.setH(heuristic.computeHeuristic(next, goals));
                 openList.add(next);
-
-                if (bestNode.getG() + bestNode.getH() + currentNode.getH() > next.getG() + next.getH() || bestNode == currentNode) {
-                    bestNode = next;
-                    bmove = move;
                 }
-
-                /**
-                 * We might need to call another loop in the event the best node to move is the box.
-                 * We call the same for loop here and determine the best way to reach the goal
-                 * I.E: If the best node to move is a box, we simply go:
-                 * 
-                 * char[] boxmoves = { 'u', 'd', 'l', 'r'}
-                 * for (char boxmove : boxmoves)
-                 * {same process until it reaches the BEST goal to place it in}
-                 * 
-                 */
-
-                        
             }
 
-            int heuristicnew = bestNode.getG() + bestNode.getH() + currentNode.getG() + currentNode.getH();
-            bestNode.setH(heuristicnew);
-            closedList.add(currentNode);
-            openList.remove(currentNode);
-            currentNode = bestNode;
-
-            solution = solution + bmove;
-            System.out.println(solution + "\n");
-
-        }
-
-
-        System.out.println(solution);
-        return solution; //placeholder
+        return "No Solution"; //placeholder
     }
 
     private List<Coordinate> getGoalStates(char map[][]) {
@@ -332,8 +306,6 @@ public class SokoBot {
         }
         return goals;
     }
-
-
 }
 
 
