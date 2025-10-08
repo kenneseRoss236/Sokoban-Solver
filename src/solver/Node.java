@@ -11,7 +11,7 @@ public class Node {
     private final Node parent;           // previous state
     private final char move;             // move that led to this state
     private final int g;                 // cost so far
-    private int h;                       // heauristic placeholder 
+    private double h;                       // heauristic placeholder 
 
     public Node(int x, int y, List<Coordinate> boxes, Node parent, char move, int g) {
         this.x = x;
@@ -34,8 +34,8 @@ public class Node {
     public int getY() { return y; }
     public List<Coordinate> getBoxes() { return new ArrayList<>(boxes); }
     public int getG() { return g; }
-    public int getH() { return h; }
-    public void setH(int h) { this.h = h; } //need setter for heuristics
+    public double getH() { return h; }
+    public void setH(double h) { this.h = h; } //need setter for heuristics
 
     //For A* I just used A* formula F() = g() + h()
     public double getF() { return g + h; }
