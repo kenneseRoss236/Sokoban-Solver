@@ -5,13 +5,13 @@ import java.util.*;
 public class Heuristic {
 
     // compute for h(n)
-    public int computeHeuristic(Node node, List<Coordinate> goals){
+    public double computeHeuristic(Node node, List<Coordinate> goals){
 
         List<Coordinate> boxes = node.getBoxes();
         int numBoxes = node.getBoxes().size();
         int numGoals = goals.size();
-        int[][] costMatrix = new int[numBoxes][numGoals];
-        int totalCost = 0;
+        double[][] costMatrix = new double[numBoxes][numGoals];
+        double totalCost = 0.0;
 
         for (int i = 0; i < numBoxes; i++){
             Coordinate box = boxes.get(i);
@@ -26,8 +26,8 @@ public class Heuristic {
 
         int[] assignment = hungarian(costMatrix);
 
-        for(int i = 0; i < numBoxes -1; i++){
-            totalCost = totalCost + costMatrix[i][assignment[i]];
+        for(int i = 0; i < numBoxes; i++){
+            totalCost += costMatrix[i][assignment[i]];
         }
 
         return totalCost; 
@@ -35,7 +35,7 @@ public class Heuristic {
 
     
     // small hungarian assignment 
-    public static int[] hungarian(int[][] costMatrix) {
+    public static int[] hungarian(double[][] costMatrix) {
         
         int n = costMatrix.length;
         boolean[] rowCover = new boolean[n];
@@ -43,14 +43,14 @@ public class Heuristic {
         int[][] lineMask = new int[n][n]; // flags indices of zeroes with alternate paths 
         
         // Make a copy for modifications
-        int[][] matrix = new int[n][n];
+        double[][] matrix = new double[n][n];
         for (int i = 0; i < n; i++) {
             System.arraycopy(costMatrix[i], 0, matrix[i], 0, n);
         }
 
         // Row reduction
         for (int i = 0; i < n; i++) {
-            int rowMin = getRowMinimum(matrix, i);
+            double rowMin = getRowMinimum(matrix, i);
             for (int j = 0; j < n; j++) {
                 matrix[i][j] -= rowMin;
             }
@@ -58,7 +58,7 @@ public class Heuristic {
 
         // Column reduction
         for (int j = 0; j < n; j++) {
-            int colMin = getColMinimum(matrix, j);
+            double colMin = getColMinimum(matrix, j);
             for (int i = 0; i < n; i++) {
                 matrix[i][j] -= colMin;
             }
@@ -131,40 +131,27 @@ public class Heuristic {
 
             coveredCols = coverStarredColumns(lineMask, colCover);
         }
-
-        /*---------------- TEMP ASSIGNMENT ALG -----------------
-         * 
-         * Currently: min costs per box per goal are greedy/brute forcedly assigned
-         * inaccurate pa sha, some boxes get left out or blocked 
-         * 
-         * To do: implement hungarian min cost method
-         * 
-        */
-                
-        // Assignment using reduced matrix
-        boolean[] rowUsed = new boolean[n];
-        boolean[] colUsed = new boolean[n];
+        
         int[] assignment = new int[n];
         Arrays.fill(assignment, -1);
 
+        // Each starred zero represents a valid assignment (box → goal)
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < n; j++) {
-                if (matrix[i][j] == 0 && !rowUsed[i] && !colUsed[j]) {
+                if (lineMask[i][j] == 1) {
                     assignment[i] = j;
-                    rowUsed[i] = true;
-                    colUsed[j] = true;
                     break;
                 }
             }
         }
 
-        // returns box assigned to which goal assignment[box_index] = goal_index
+         // returns box assigned to which goal assignment[box_index] = goal_index
         return assignment;
     }
 
     // helper method: gets row minimum
-    private static int getRowMinimum(int[][] matrix, int row) {
-        int min = matrix[row][0]; // start with the first element
+    private static double getRowMinimum(double[][] matrix, int row) {
+        double min = matrix[row][0]; // start with the first element
         for (int j = 1; j < matrix[row].length; j++) {
             if (matrix[row][j] < min) {
                 min = matrix[row][j];
@@ -174,8 +161,8 @@ public class Heuristic {
     }
 
     // helper method: gets col minimum
-    private static int getColMinimum(int[][] matrix, int col) {
-        int min = matrix[0][col];
+    private static double getColMinimum(double[][] matrix, int col) {
+        double min = matrix[0][col];
         for (int i = 1; i < matrix.length; i++) {
             if (matrix[i][col] < min) {
                 min = matrix[i][col];
@@ -206,7 +193,7 @@ public class Heuristic {
     }
 
     // helper method: finds zeroes skipped due to greedy assignment 
-    private static Coordinate findUncoveredZero(int[][] cost, boolean[] rowCover, boolean[] colCover) {
+    private static Coordinate findUncoveredZero(double[][] cost, boolean[] rowCover, boolean[] colCover) {
         int n = cost.length;
         for (int i = 0; i < n; i++) {
             if (rowCover[i]) continue;
@@ -219,9 +206,9 @@ public class Heuristic {
         return new Coordinate(-1, -1); // if none found
     } 
 
-    private static void adjustMatrix(int[][] matrix, boolean[] rowCover, boolean[] colCover) {
+    private static void adjustMatrix(double[][] matrix, boolean[] rowCover, boolean[] colCover) {
         // initialize min
-        int min = Integer.MAX_VALUE;
+        double min = Integer.MAX_VALUE;
 
         // Find the smallest uncovered element in the matrix
         for (int i = 0; i < matrix.length; i++)

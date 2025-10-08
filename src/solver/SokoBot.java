@@ -3,6 +3,7 @@ package solver;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.List;
 import java.util.PriorityQueue;
 
@@ -248,10 +249,15 @@ public class SokoBot {
 
         //Open and closed list
         PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
+
         PriorityQueue<Node> closedList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //closed list
+
         openList.add(startNode);
         System.out.println("This works");
 
+        HashMap<Node, boolean> closedList = new HashMap<Node, boolean>();
+        
+        
         while (!openList.isEmpty()) {
             Node currentNode = openList.peek();
             Node bestNode = currentNode;
@@ -261,7 +267,9 @@ public class SokoBot {
            //    return getPath1(currentNode);
            //}
 
+
             //Generate Expandable Neighbors/Nodes
+
             char[] moves = { 'u', 'd', 'l', 'r'};
 
             for(char move: moves){
@@ -272,7 +280,7 @@ public class SokoBot {
 
                 if(isDeadlocked(next, map))
                     continue;
-
+                    
                 openList.add(next);
 
                 if (bestNode.getG() + bestNode.getH() + currentNode.getH() > next.getG() + next.getH() || bestNode == currentNode) {
