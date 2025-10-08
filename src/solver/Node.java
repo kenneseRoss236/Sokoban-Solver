@@ -3,6 +3,7 @@ package solver;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 public class Node {
 
@@ -40,7 +41,25 @@ public class Node {
     //For A* I just used A* formula F() = g() + h()
     public double getF() { return g + h; }
 
-    //
+    @Override
+    public boolean equals(Object object) {
+        if (this == object)
+            return true;
+        if (!(object instanceof Node))
+            return false;
+
+        Node other = (Node)object; //typecast
+
+        // Player position and box configuration must match
+        return this.x == other.x && this.y == other.y && //player position is x y(player position is same as other node player position)
+                this.boxes.equals(other.boxes); //position of boxes is same as other node positon of boxes
+    }
+
+    @Override
+    public int hashCode() {
+        // Combine player position and box list into a unique hash
+        return Objects.hash(x, y, boxes);
+    }
 }
 
 
