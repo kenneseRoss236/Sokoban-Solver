@@ -22,7 +22,8 @@ public class SokoBot {
         } catch (Exception ex) {
             ex.printStackTrace();
         }
-        return "lrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlrlr";
+        String solution = solve(mapData);
+        return solution;
     }
 
 
@@ -225,6 +226,8 @@ public class SokoBot {
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
         List<Coordinate> boxes = new java.util.ArrayList<>();
+        String solution = "";
+        System.out.println("Initialization works");
 
         for (int y = 0; y < map.length; y++) {
             for (int x = 0; x < map[y].length; x++) {
@@ -245,14 +248,18 @@ public class SokoBot {
 
         //Open and closed list
         PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
+        PriorityQueue<Node> closedList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //closed list
         openList.add(startNode);
+        System.out.println("This works");
 
         while (!openList.isEmpty()) {
             Node currentNode = openList.peek();
+            Node bestNode = currentNode;
+            char bmove = 'l';
 
-            if(isSolved(currentNode, map)){
-                return getPath1(currentNode);
-            }
+          // if(isSolved(currentNode, map)){ // This currently always returns true even if it isn't
+           //    return getPath1(currentNode);
+           //}
 
             //Generate Expandable Neighbors/Nodes
             char[] moves = { 'u', 'd', 'l', 'r'};
@@ -267,11 +274,40 @@ public class SokoBot {
                     continue;
 
                 openList.add(next);
+
+                if (bestNode.getG() + bestNode.getH() + currentNode.getH() > next.getG() + next.getH() || bestNode == currentNode) {
+                    bestNode = next;
+                    bmove = move;
+                }
+
+                /**
+                 * We might need to call another loop in the event the best node to move is the box.
+                 * We call the same for loop here and determine the best way to reach the goal
+                 * I.E: If the best node to move is a box, we simply go:
+                 * 
+                 * char[] boxmoves = { 'u', 'd', 'l', 'r'}
+                 * for (char boxmove : boxmoves)
+                 * {same process until it reaches the BEST goal to place it in}
+                 * 
+                 */
+
+                        
             }
+
+            int heuristicnew = bestNode.getG() + bestNode.getH() + currentNode.getG() + currentNode.getH();
+            bestNode.setH(heuristicnew);
+            closedList.add(currentNode);
+            openList.remove(currentNode);
+            currentNode = bestNode;
+
+            solution = solution + bmove;
+            System.out.println(solution + "\n");
 
         }
 
-        return "no solution"; //placeholder
+
+        System.out.println(solution);
+        return solution; //placeholder
     }
 
     private List<Coordinate> getGoalStates(char map[][]) {
@@ -291,5 +327,7 @@ public class SokoBot {
 
 
 }
+
+
 
 
