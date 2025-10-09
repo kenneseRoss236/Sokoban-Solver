@@ -6,19 +6,6 @@ import java.util.*;
 public class SokoBot {
 
     public String solveSokobanPuzzle(int width, int height, char[][] mapData, char[][] itemsData) {
-        /*
-         * YOU NEED TO REWRITE THE IMPLEMENTATION OF THIS METHOD TO MAKE THE BOT SMARTER
-         */
-        /*
-         * Default stupid behavior: Think (sleep) for 3 seconds, and then return a
-         * sequence
-         * that just moves left and right repeatedly.
-         */
-        try {
-            Thread.sleep(3000);
-        } catch (Exception ex) {
-            ex.printStackTrace();
-        }
         String solution = solve(mapData, itemsData);
         return solution;
     }
@@ -58,101 +45,81 @@ public class SokoBot {
           -Player cannot walk through a wall
           -Player can only push one box at a time(player cannot push a box to another box)
           -Player cannot push a box through a wall
+
+          UPDATES: CLEANED UP COMMENTS
+                   ADDED DEFAULT TO SWITCH
      */
     private Node moveNode(Node currentNode, char map[][], char moveDirection) {
-        // x and y direction
         int dx = 0;
         int dy = 0;
         switch (moveDirection) {
-            case 'u':
-                dy = -1;
-                break; // up  = decrease y
-            case 'd':
-                dy = 1;
-                break; // down = increase y
-            case 'l':
-                dx = -1;
-                break; // left = decrease x
-            case 'r':
-                dx = 1;
-                break; // right = increase x
+            case 'u': dy = -1; break;
+            case 'd': dy = 1;  break;
+            case 'l': dx = -1; break;
+            case 'r': dx = 1;  break;
+            default: return null;
         }
 
-        // next player position
+        //next player position
         int playerX = currentNode.getX();
         int playerY = currentNode.getY();
-        int nextX = playerX + dx;   // where the player is trying to move
+        int nextX = playerX + dx;
         int nextY = playerY + dy;
 
-        //create a copy of current boxes positions
-        List<Coordinate> newBoxes = currentNode.getBoxes();
-        Coordinate nextPosition = new Coordinate(nextX, nextY);
+        //  bounds/wall check for the cell player wants to move into
+        if (nextY < 0 || nextY >= map.length || nextX < 0 || nextX >= map[0].length)
+            return null;
+        if (map[nextY][nextX] == '#')
+            return null;
 
-        //check if the player is trying to push a box
-        Coordinate boxToPush = null; // the box (will find, then null parin if none)
-        for (Coordinate box : newBoxes) {
-            if (box.equals(nextPosition)) {
-                boxToPush = box; // box found
+        // copy boxes and find if there's a box at next cell where the player will be moving into
+        List<Coordinate> newBoxes = new ArrayList<>(currentNode.getBoxes());
+        Coordinate nextPos = new Coordinate(nextX, nextY);
+        int boxIndex = -1;
+        for (int i = 0; i < newBoxes.size(); i++) {
+            if (newBoxes.get(i).equals(nextPos)) {
+                boxIndex = i;
                 break;
             }
         }
 
-        //if there is no box to push then the player will make a move and then that state will be returned
-        if (boxToPush == null) {
-            return new Node(
-                    nextX, nextY,                  // new player position
-                    newBoxes,                      // boxes unchanged
-                    currentNode,                   // parent = current node
-                    moveDirection,                 // move taken to reach this node
-                    currentNode.getG() + 1         // IM GONNA ASSUME THAT THE COST IS + 1 MUNA FOR SIMPLICITY
-            );
+        // if there is no box to push then just make a normall move
+        if (boxIndex == -1) {
+            return new Node(nextX, nextY, new ArrayList<>(newBoxes), currentNode, moveDirection, currentNode.getG() + 1);
         }
 
-        //if there is a box then calculate the boxes new position
-        Coordinate newBoxPosition = boxToPush.move(dx, dy);
+        // compute new box position and validate
+        //get coords of box to push
+        Coordinate boxToPush = newBoxes.get(boxIndex);
+        int newBoxX = boxToPush.getX() + dx;
+        int newBoxY = boxToPush.getY() + dy;
 
 
-        /*INVALID NODES (NOT EXPANDABLE NODE STATES)
-             # is the wall
-          check if there is a wall, will return null if next position of the player is a wall
-         */
-        if (map[nextY][nextX] == '#') {
-            return null; // cannot move into a wall
-        }
-
-        // cannot push box into walls
-        if (map[newBoxPosition.getY()][newBoxPosition.getX()] == '#') {
+        //bounds check the destination of the box (dapat inbound and not a wall)
+        if (newBoxY < 0 || newBoxY >= map.length || newBoxX < 0 || newBoxX >= map[0].length)
             return null;
-        }
+        if (map[newBoxY][newBoxX] == '#')
+            return null;
 
-        // cannot push into another box
-        for (Coordinate box : newBoxes) {
-            if (!box.equals(boxToPush) && box.equals(newBoxPosition)) {
+        Coordinate newBoxPos = new Coordinate(newBoxX, newBoxY);
+        // cannot push into other box
+        for (int i = 0; i < newBoxes.size(); i++) {
+            if (i != boxIndex && newBoxes.get(i).equals(newBoxPos)) {
                 return null;
             }
         }
 
-        //update box positions
-        newBoxes.remove(boxToPush);   // remove old box position
-        newBoxes.add(newBoxPosition); // add updated position
+        // update box position (replace)
+        newBoxes.set(boxIndex, newBoxPos);
 
-        //same return command as: if box to push == null
-        return new Node(nextX, nextY, newBoxes, currentNode, moveDirection, currentNode.getG() + 1);
+        //same as a while ago
+        return new Node(nextX, nextY, new ArrayList<>(newBoxes), currentNode, moveDirection, currentNode.getG() + 1);
     }
 
     //check if the game is solved
-    //UPDATED: added item data check
-    private boolean isSolved(Node node, char[][] map, char[][] items) {
-        for (Coordinate box : node.getBoxes()) {
-            char mapCell = map[box.getY()][box.getX()];
-            char itemCell = items[box.getY()][box.getX()];
-
-            // box is solved if on goal
-            if (mapCell != '.' && itemCell != '*') {
-                return false;
-            }
-        }
-        return true;
+    //UPDATED: checks if the hashst of boxes contains all goals and the hashset of goals contains all boxes
+    private boolean isSolved(Node node, List<Coordinate> goals) {
+        return new HashSet<>(node.getBoxes()).containsAll(goals) && new HashSet<>(goals).containsAll(node.getBoxes());
     }
 
     //check if the game is deadlocked
@@ -185,36 +152,36 @@ public class SokoBot {
                 if (isCornered) {
                     return true; // Found a deadlocked box
                 }
-
-                //check if deadlocked in row
-                if (wallAbove || wallBelow) {
-                    boolean goalInRow = false;
-
-                    for(int col = 0; col < width; col++) { //loop through map to find a goal (col is just x is taken kasi)
-                        if (map[y][col] == '.') {
-                            goalInRow = true;
-                            break;
-                        }
-                    }
-                    //if no goal in row then..
-                    if (!goalInRow) {
-                        return true; // deadlock
-                    }
-                }
-
-                //check if deadlocked in column
-                if (wallLeft || wallRight) {
-                    boolean goalInColumn = false;
-                    for (char[] chars : map) {
-                        if (chars[x] == '.') {
-                            goalInColumn = true;
-                            break;
-                        }
-                    }
-                    if (!goalInColumn) {
-                        return true; // deadlock
-                    }
-                }
+//                //does not work
+//                //check if deadlocked in row
+//                if (wallAbove || wallBelow) {
+//                    boolean goalInRow = false;
+//
+//                    for(int col = 0; col < width; col++) { //loop through map to find a goal (col is just x is taken kasi)
+//                        if (map[y][col] == '.') {
+//                            goalInRow = true;
+//                            break;
+//                        }
+//                    }
+//                    //if no goal in row then..
+//                    if (!goalInRow) {
+//                        return true; // deadlock
+//                    }
+//                }
+//
+//                //check if deadlocked in column
+//                if (wallLeft || wallRight) {
+//                    boolean goalInColumn = false;
+//                    for (char[] chars : map) {
+//                        if (chars[x] == '.') {
+//                            goalInColumn = true;
+//                            break;
+//                        }
+//                    }
+//                    if (!goalInColumn) {
+//                        return true; // deadlock
+//                    }
+//                }
 
 
             }
@@ -244,11 +211,12 @@ public class SokoBot {
             }
         }
         //Apply starting state details to starting node
-        List<Coordinate> goals = getGoalStates(map); // im assuming we need this
+        List<Coordinate> goals = getGoalPositions(map, items); // im assuming we need this
         Heuristic heuristic = new Heuristic();
 
         //initialize starting node
         Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
+        startNode.setH(heuristic.computeHeuristic(startNode, goals)); //actual setHeuristic
         //startNode.setH(0); //placeholder since idk yet pero 0 nman ata
 
         //Open and closed list
@@ -267,7 +235,10 @@ public class SokoBot {
 
             closedList.add(currentNode);
 
-            if(isSolved(currentNode, map, items)){ // This currently always returns true even if it isn't
+            if(isSolved(currentNode, goals)){
+                System.out.println("Boxes: " + boxes);
+                System.out.println("Goals: " + goals);
+                System.out.println("solved na bro");
                return getPath1(currentNode);
             }
 
@@ -283,6 +254,9 @@ public class SokoBot {
                 if(isDeadlocked(next, map))
                     continue;
 
+                if (closedList.contains(next))
+                    continue;
+
                 //set heuristic of next node and add to current list
                 next.setH(heuristic.computeHeuristic(next, goals));
                 openList.add(next);
@@ -292,14 +266,18 @@ public class SokoBot {
         return "No Solution"; //placeholder
     }
 
-    private List<Coordinate> getGoalStates(char map[][]) {
-        //List of positions of the goals
+
+
+    private List<Coordinate> getGoalPositions(char[][] map, char[][] items) {
         List<Coordinate> goals = new ArrayList<>();
 
-        //loop through the whole map
         for (int y = 0; y < map.length; y++) {
             for (int x = 0; x < map[y].length; x++) {
-                if (map[y][x] == '.') { // if its a goal state then add it to the list
+                char mapCell = map[y][x];
+                char itemCell = items[y][x];
+
+                //added checks for all goal state charas idk if need though
+                if (mapCell == '.' || itemCell == '+' || itemCell == '*') {
                     goals.add(new Coordinate(x, y));
                 }
             }

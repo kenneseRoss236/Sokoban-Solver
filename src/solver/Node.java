@@ -1,9 +1,6 @@
 package solver;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
+import java.util.*;
 
 public class Node {
 
@@ -18,6 +15,7 @@ public class Node {
         this.x = x;
         this.y = y;
         this.boxes = new ArrayList<>(boxes);
+        this.boxes.sort(Comparator.comparingInt(Coordinate::getY).thenComparingInt(Coordinate::getX));
         this.parent = parent;
         this.move = move;
         this.g = g;
