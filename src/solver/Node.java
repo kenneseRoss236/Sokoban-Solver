@@ -58,6 +58,11 @@ public class Node {
         // Combine player position and box list into a unique hash
         return Objects.hash(x, y, boxes);
     }
+
+    @Override 
+    public String toString() {
+        return ("X: " + x + " Y: " + y + " Cost: " + g + " Heuristic: " + h);
+    }
 }
 
 
