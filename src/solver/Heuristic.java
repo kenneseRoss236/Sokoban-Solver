@@ -33,6 +33,35 @@ public class Heuristic {
         return totalCost; 
     }
 
+    //GBFS implementation to test computation speed
+
+    public double computeGBFS(Node node, List<Coordinate> goals) {
+        List<Coordinate> boxes = node.getBoxes();
+        int numBoxes = node.getBoxes().size();
+        int numGoals = goals.size();
+        double[][] costMatrix = new double[numBoxes][numGoals];
+        double totalCost = 0.0;
+
+        for (int i = 0; i < numBoxes; i++){
+            Coordinate box = boxes.get(i);
+            
+            for (int j = 0; j < numGoals; j++){
+                Coordinate goal = goals.get(j);
+
+                // gets manhattan distance and sets as value 
+                costMatrix[i][j] = Math.abs(box.getX() - goal.getX());
+            }
+        }
+
+        int[] assignment = hungarian(costMatrix);
+
+        for(int i = 0; i < numBoxes; i++){
+            totalCost += costMatrix[i][assignment[i]];
+        }
+
+        return totalCost; 
+    }
+
     
     // small hungarian assignment 
     public static int[] hungarian(double[][] costMatrix) {

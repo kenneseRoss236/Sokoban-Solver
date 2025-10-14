@@ -1,13 +1,21 @@
 package solver;
 
 
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
 import java.util.*;
 
 public class SokoBot {
 
     public String solveSokobanPuzzle(int width, int height, char[][] mapData, char[][] itemsData) {
-        String solution = solve(mapData, itemsData);
-        return solution;
+        String solution = "";
+        try {solution = solve(mapData, itemsData);}
+        catch (IOException e) {
+            e.printStackTrace();
+        }
+        finally {return solution;}
+        
     }
 
 
@@ -191,12 +199,11 @@ public class SokoBot {
     }
 
     //A* solve implementation
-    private String solve(char map[][], char items[][]){
+    private String solve(char map[][], char items[][]) throws IOException{
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
         List<Coordinate> boxes = new ArrayList<>();
 
-        System.out.println("Initialization works");
 
         for (int y = 0; y < items.length; y++) {
             for (int x = 0; x < items[y].length; x++) {
@@ -220,11 +227,20 @@ public class SokoBot {
         //startNode.setH(0); //placeholder since idk yet pero 0 nman ata
 
         //Open and closed list
-        PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
+
+        //Open list in 1st implementation is for A*, 2nd for GBFS that uses only h(n) instead of g(n) + h(n) 
+
+        //PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
+        PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getH));
         Set<Node> closedList = new HashSet<>(); //closed list
 
         openList.add(startNode); //override equals works here (check node class)
-        System.out.println("This works");
+
+        System.out.println("Starting position of Bot: \n");
+
+        FileWriter fileWriter = new FileWriter("testcase.txt"); 
+        PrintWriter printWriter = new PrintWriter(fileWriter);
+        
 
         while (!openList.isEmpty()) {
             Node currentNode = openList.poll();
@@ -234,6 +250,8 @@ public class SokoBot {
                 continue;
 
             closedList.add(currentNode);
+
+
 
             if(isSolved(currentNode, goals)){
                 System.out.println("Boxes: " + boxes);
@@ -258,7 +276,9 @@ public class SokoBot {
                     continue;
 
                 //set heuristic of next node and add to current list
-                next.setH(heuristic.computeHeuristic(next, goals));
+                // 1st Imp is A*, 2nd is GBFS, interchange for testing purposes
+               // next.setH(heuristic.computeHeuristic(next, goals));
+                next.setH(heuristic.computeGBFS(next, goals));
                 openList.add(next);
                 }
             }
