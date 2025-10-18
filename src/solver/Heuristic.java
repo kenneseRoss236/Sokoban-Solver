@@ -2,6 +2,8 @@ package solver;
 
 import java.util.*;
 
+//Hi ren eto pala yung bagong heuristic na mas mabilis pa kay lightning mcqueen
+
 public class Heuristic {
 
     // compute for h(n)
