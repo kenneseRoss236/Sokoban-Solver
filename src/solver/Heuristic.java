@@ -27,6 +27,7 @@ public class Heuristic {
     // Min-cost matching using greedy approach with sorting
     private double computeMinCostMatching(List<Coordinate> boxes, List<Coordinate> goals) {
 
+        // edge case
         if (boxes.isEmpty() || goals.isEmpty()) return 0.0;
         
         double totalCost = 0.0;
