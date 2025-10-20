@@ -241,49 +241,55 @@ public class SokoBot {
         FileWriter fileWriter = new FileWriter("testcase.txt"); 
         PrintWriter printWriter = new PrintWriter(fileWriter);
         
+        try{
+            while (!openList.isEmpty()) {
+                Node currentNode = openList.poll();
 
-        while (!openList.isEmpty()) {
-            Node currentNode = openList.poll();
-
-            //must remove first node from priroity queue since thats the one with the lowest cost
-            if (closedList.contains(currentNode)) //override hashCode works here
-                continue;
-
-            closedList.add(currentNode);
-
-
-
-            if(isSolved(currentNode, goals)){
-                System.out.println("Boxes: " + boxes);
-                System.out.println("Goals: " + goals);
-                System.out.println("solved na bro");
-               return getPath1(currentNode);
-            }
-
-            //Generate Expandable Neighbors/Nodes
-            char[] moves = { 'u', 'd', 'l', 'r'};
-
-            for(char move: moves){
-                Node next = moveNode(currentNode, map, move);
-
-                if (next == null)
+                //must remove first node from priroity queue since thats the one with the lowest cost
+                if (closedList.contains(currentNode)) //override hashCode works here
                     continue;
 
-                if(isDeadlocked(next, map))
-                    continue;
+                closedList.add(currentNode);
 
-                if (closedList.contains(next))
-                    continue;
+                printWriter.println("Expanding node:");
+                printNodeState(currentNode, map, printWriter);
 
-                //set heuristic of next node and add to current list
-                // 1st Imp is A*, 2nd is GBFS, interchange for testing purposes
-               // next.setH(heuristic.computeHeuristic(next, goals));
-                next.setH(heuristic.computeGBFS(next, goals));
-                openList.add(next);
+                if(isSolved(currentNode, goals)){
+                    System.out.println("Boxes: " + boxes);
+                    System.out.println("Goals: " + goals);
+                    System.out.println("solved na bro");
+                return getPath1(currentNode);
+                }
+
+                //Generate Expandable Neighbors/Nodes
+                char[] moves = { 'u', 'd', 'l', 'r'};
+
+                for(char move: moves){
+                    Node next = moveNode(currentNode, map, move);
+
+                    if (next == null)
+                        continue;
+
+                    if(isDeadlocked(next, map))
+                        continue;
+
+                    if (closedList.contains(next))
+                        continue;
+
+                    //set heuristic of next node and add to current list
+                    // 1st Imp is A*, 2nd is GBFS, interchange for testing purposes
+                // next.setH(heuristic.computeHeuristic(next, goals));
+                    next.setH(heuristic.computeGBFS(next, goals));
+                    openList.add(next);
                 }
             }
 
-        return "No Solution"; //placeholder
+            return "No Solution"; //placeholder
+
+        } finally {
+            printWriter.close();
+            fileWriter.close();
+        }
     }
 
 
@@ -304,8 +310,40 @@ public class SokoBot {
         }
         return goals;
     }
+
+    private void printNodeState(Node node, char[][] map, PrintWriter pw) {
+        // Copy the map so we don't modify the original
+        char[][] display = new char[map.length][map[0].length];
+        for (int y = 0; y < map.length; y++) {
+            System.arraycopy(map[y], 0, display[y], 0, map[y].length);
+        }
+
+        // Place boxes
+        for (Coordinate box : node.getBoxes()) {
+            int x = box.getX();
+            int y = box.getY();
+            display[y][x] = '$';
+        }
+
+        // Place player
+        display[node.getY()][node.getX()] = '@';
+
+        // Print grid on file
+        for (int y = 0; y < display.length; y++) {
+            for (int x = 0; x < display[y].length; x++) {
+                pw.print(display[y][x]);
+            }
+            pw.println();
+        }
+
+        // Debug info
+        pw.println("g = " + node.getG() +
+                        ", h = " + node.getH() +
+                        ", f = " + node.getF() +
+                        ", move = " + node.getMove());
+        pw.println("---------------------------");
+        pw.flush();
+    }
+
+
 }
-
-
-
-
