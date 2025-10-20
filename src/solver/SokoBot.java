@@ -148,10 +148,10 @@ public class SokoBot {
             } else if (y > 0 && y < height - 1 && x > 0 && x < width - 1) {
                 // check if inbounds before checking if stuck
 
-                boolean wallAbove = (map[y - 1][x] == '#');
-                boolean wallBelow = (map[y + 1][x] == '#');
-                boolean wallLeft  = (map[y][x - 1] == '#');
-                boolean wallRight = (map[y][x + 1] == '#');
+                boolean wallAbove = (map[y - 1][x] == '#' || map[y - 1][x] == '$');
+                boolean wallBelow = (map[y + 1][x] == '#' || map[y + 1][x] == '$');
+                boolean wallLeft  = (map[y][x - 1] == '#' || map[y][x - 1] == '$');
+                boolean wallRight = (map[y][x + 1] == '#' || map[y][x + 1] == '$');
 
                 //Corner Deadlock - box is stuck in corner
                 boolean isCornered = (wallAbove && wallLeft) || (wallAbove && wallRight)
@@ -162,34 +162,65 @@ public class SokoBot {
                 }
 //                //does not work
 //                //check if deadlocked in row
-//                if (wallAbove || wallBelow) {
-//                    boolean goalInRow = false;
-//
-//                    for(int col = 0; col < width; col++) { //loop through map to find a goal (col is just x is taken kasi)
-//                        if (map[y][col] == '.') {
-//                            goalInRow = true;
-//                            break;
-//                        }
-//                    }
-//                    //if no goal in row then..
-//                    if (!goalInRow) {
-//                        return true; // deadlock
-//                    }
-//                }
-//
-//                //check if deadlocked in column
-//                if (wallLeft || wallRight) {
-//                    boolean goalInColumn = false;
-//                    for (char[] chars : map) {
-//                        if (chars[x] == '.') {
-//                            goalInColumn = true;
-//                            break;
-//                        }
-//                    }
-//                    if (!goalInColumn) {
-//                        return true; // deadlock
-//                    }
-//                }
+
+                /**
+                 * Help Implement ff:
+                 * 
+                 * If wall above and wall below taken, but wall right and wall left aren't, please check if goal in row.
+                 * Otherwise, check if it's still possible to move atleast above or below from any row.
+                 * If not, consider it deadlocked.
+                 * 
+                 * Do the same for column
+                 */
+
+                  if ((wallAbove && wallBelow) && !(wallRight || wallLeft)) {
+                      boolean goalInRow = false;
+
+                     for(int col = 0; col < width; col++) { //loop through map to find a goal (col is just x is taken kasi)
+                         if (map[y][col] == '.') {
+                              goalInRow = true;
+                              break;
+                          }
+                      }
+
+                      if (!goalInRow) {
+                        for (int col = 0; col < width; col++) {
+                            if (map[y-1][col] != '#' || map[y-1][col] != '$') {
+                                break;
+                            }
+                            else if (map[y+1][col] != '#' || map[y+1][col] != '$') {
+                                break;
+                            }
+                            else {
+                                return true; // deadlock
+                            }
+                        }
+                      }
+                  }
+
+                 //check if deadlocked in column
+                  if ((wallLeft && wallRight) && !(wallAbove || wallBelow)) {
+                      boolean goalInColumn = false;
+                      for(int row = 0; row < height; row++) { //loop through map to find a goal (col is just x is taken kasi)
+                         if (map[row][x] == '.') {
+                              goalInColumn = true;
+                              break;
+                          }
+                      }
+                      if (!goalInColumn) {
+                          for (int row = 0; row < width; row++) {
+                             if (map[row][x+1] != '#' || map[row][x+1] != '$') {
+                                break;
+                             }
+                             else if (map[row][x-1] != '#' || map[row][x-1] != '$') {
+                                break;
+                             }
+                             else {
+                                return true; // deadlock
+                             }
+                          }
+                      }
+                  }
 
 
             }
