@@ -126,6 +126,13 @@ public class SokoBot {
 
     //A* solve implementation
     private String solve(char map[][], char items[][]) throws IOException{
+
+        // TESTING ========================
+        // Shows solution so far at time seconds halted
+        long startTime = System.nanoTime();
+        long TIME_LIMIT = 30L * 1_000_000_000L; // edit: xxL * 1_000_000_000L, where xx = num of seconds (e.g. 30L = 30 seconds, 15L  15L seconds)
+        // TESTING ========================
+
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
         List<Coordinate> boxes = new ArrayList<>();
@@ -179,6 +186,11 @@ public class SokoBot {
 
                 printWriter.println("Expanding node:");
                 printNodeState(currentNode, map, printWriter);
+
+                if (System.nanoTime() - startTime > TIME_LIMIT) {
+                        System.out.println("Solver timed out: returning result so far.");
+                        return getPath1(currentNode); // return partial solution from current node
+                }
 
                 if(isSolved(currentNode, goals)){
                     System.out.println("Boxes: " + boxes);
