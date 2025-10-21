@@ -10,12 +10,13 @@ public class SokoBot {
 
     public String solveSokobanPuzzle(int width, int height, char[][] mapData, char[][] itemsData) {
         String solution = "";
+
         try {solution = solve(mapData, itemsData);}
         catch (IOException e) {
             e.printStackTrace();
         }
         finally {return solution;}
-        
+
     }
 
 
@@ -34,18 +35,7 @@ public class SokoBot {
         return path.toString();
     }
 
-    // recursive version
-    public String getPath2(Node goalState) {
-
-        if (goalState.getParent() == null) { // starting node
-            return "";
-        }
-
-        return getPath2(goalState.getParent()) + goalState.getMove();
-    }
-
-    //move node function (will cleanup comments after)
-    /*
+    /*  MOVE NODE
         -moves the player in the given direction if the move is valid
          returns the new node representing the game state after the move
 
@@ -53,11 +43,8 @@ public class SokoBot {
           -Player cannot walk through a wall
           -Player can only push one box at a time(player cannot push a box to another box)
           -Player cannot push a box through a wall
-
-          UPDATES: CLEANED UP COMMENTS
-                   ADDED DEFAULT TO SWITCH
      */
-    private Node moveNode(Node currentNode, char map[][], char moveDirection) {
+    private Node moveNode(Node currentNode, char map[][], char moveDirection, Deadlock deadlock) {
         int dx = 0;
         int dy = 0;
         switch (moveDirection) {
@@ -65,7 +52,8 @@ public class SokoBot {
             case 'd': dy = 1;  break;
             case 'l': dx = -1; break;
             case 'r': dx = 1;  break;
-            default: return null;
+            default:
+                return null;
         }
 
         //next player position
@@ -74,7 +62,7 @@ public class SokoBot {
         int nextX = playerX + dx;
         int nextY = playerY + dy;
 
-        //  bounds/wall check for the cell player wants to move into
+        //  bounds and wall check for the cell player wants to move into
         if (nextY < 0 || nextY >= map.length || nextX < 0 || nextX >= map[0].length)
             return null;
         if (map[nextY][nextX] == '#')
@@ -110,6 +98,12 @@ public class SokoBot {
             return null;
 
         Coordinate newBoxPos = new Coordinate(newBoxX, newBoxY);
+
+        //prune immediately if its a precomputed deadlock
+        int index = newBoxX + newBoxY * map[0].length;
+        if (index >= 0 && index < deadlock.getSimpleDeadlocks().length && deadlock.getSimpleDeadlocks()[index])
+            return null; // prune move immediately
+
         // cannot push into other box
         for (int i = 0; i < newBoxes.size(); i++) {
             if (i != boxIndex && newBoxes.get(i).equals(newBoxPos)) {
@@ -125,108 +119,9 @@ public class SokoBot {
     }
 
     //check if the game is solved
-    //UPDATED: checks if the hashst of boxes contains all goals and the hashset of goals contains all boxes
+    //UPDATED: checks if the hashset of boxes contains all goals and the hashset of goals contains all boxes
     private boolean isSolved(Node node, List<Coordinate> goals) {
         return new HashSet<>(node.getBoxes()).containsAll(goals) && new HashSet<>(goals).containsAll(node.getBoxes());
-    }
-
-    //check if the game is deadlocked
-    private boolean isDeadlocked(Node node, char map [][]){
-        //get map height and width to make sure it doesnt go out of bounds
-        int height = map.length;
-        int width = map[0].length;
-
-        for (Coordinate box : node.getBoxes()) {
-            //get box coords X AND Y WILL REFER TO THE BOX COORDS AND WHEN
-            // REFERENCING POSITIONS IN THIS FUNCTION IT REFERS TO THE POSITION OF THE BOX
-            int x = box.getX();
-            int y = box.getY();
-
-            // Skip if box is on goal
-            if (map[y][x] == '.') {
-                continue;
-            } else if (y > 0 && y < height - 1 && x > 0 && x < width - 1) {
-                // check if inbounds before checking if stuck
-
-                boolean wallAbove = (map[y - 1][x] == '#' || map[y - 1][x] == '$');
-                boolean wallBelow = (map[y + 1][x] == '#' || map[y + 1][x] == '$');
-                boolean wallLeft  = (map[y][x - 1] == '#' || map[y][x - 1] == '$');
-                boolean wallRight = (map[y][x + 1] == '#' || map[y][x + 1] == '$');
-
-                //Corner Deadlock - box is stuck in corner
-                boolean isCornered = (wallAbove && wallLeft) || (wallAbove && wallRight)
-                        || (wallBelow && wallLeft) || (wallBelow && wallRight);
-
-                if (isCornered) {
-                    return true; // Found a deadlocked box
-                }
-//                //does not work
-//                //check if deadlocked in row
-
-                /**
-                 * Help Implement ff:
-                 * 
-                 * If wall above and wall below taken, but wall right and wall left aren't, please check if goal in row.
-                 * Otherwise, check if it's still possible to move atleast above or below from any row.
-                 * If not, consider it deadlocked.
-                 * 
-                 * Do the same for column
-                 */
-
-                  if ((wallAbove && wallBelow) && !(wallRight || wallLeft)) {
-                      boolean goalInRow = false;
-
-                     for(int col = 0; col < width; col++) { //loop through map to find a goal (col is just x is taken kasi)
-                         if (map[y][col] == '.') {
-                              goalInRow = true;
-                              break;
-                          }
-                      }
-
-                      if (!goalInRow) {
-                        for (int col = 0; col < width; col++) {
-                            if (map[y-1][col] != '#' || map[y-1][col] != '$') {
-                                break;
-                            }
-                            else if (map[y+1][col] != '#' || map[y+1][col] != '$') {
-                                break;
-                            }
-                            else {
-                                return true; // deadlock
-                            }
-                        }
-                      }
-                  }
-
-                 //check if deadlocked in column
-                  if ((wallLeft && wallRight) && !(wallAbove || wallBelow)) {
-                      boolean goalInColumn = false;
-                      for(int row = 0; row < height; row++) { //loop through map to find a goal (col is just x is taken kasi)
-                         if (map[row][x] == '.') {
-                              goalInColumn = true;
-                              break;
-                          }
-                      }
-                      if (!goalInColumn) {
-                          for (int row = 0; row < width; row++) {
-                             if (map[row][x+1] != '#' || map[row][x+1] != '$') {
-                                break;
-                             }
-                             else if (map[row][x-1] != '#' || map[row][x-1] != '$') {
-                                break;
-                             }
-                             else {
-                                return true; // deadlock
-                             }
-                          }
-                      }
-                  }
-
-
-            }
-        }
-        // No deadlocks found
-        return false;
     }
 
     //A* solve implementation
@@ -248,20 +143,20 @@ public class SokoBot {
                 }
             }
         }
+
         //Apply starting state details to starting node
-        List<Coordinate> goals = getGoalPositions(map, items); // im assuming we need this
+        List<Coordinate> goals = getGoalPositions(map, items);
+        Set<Coordinate> goalSet = new HashSet<>(goals);
+
+        // initialize deadlocks and heuristics
+        Deadlock deadlockDetector = new Deadlock(map, goals);
         Heuristic heuristic = new Heuristic();
 
         //initialize starting node
         Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
         startNode.setH(heuristic.computeHeuristic(startNode, goals)); //actual setHeuristic
-        //startNode.setH(0); //placeholder since idk yet pero 0 nman ata
 
         //Open and closed list
-
-        //Open list in 1st implementation is for A*, 2nd for GBFS that uses only h(n) instead of g(n) + h(n) 
-
-        //PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getF)); //open list
         PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getH));
         Set<Node> closedList = new HashSet<>(); //closed list
 
@@ -269,9 +164,9 @@ public class SokoBot {
 
         System.out.println("Starting position of Bot: \n");
 
-        FileWriter fileWriter = new FileWriter("testcase.txt"); 
+        FileWriter fileWriter = new FileWriter("testcase.txt");
         PrintWriter printWriter = new PrintWriter(fileWriter);
-        
+
         try{
             while (!openList.isEmpty()) {
                 Node currentNode = openList.poll();
@@ -296,20 +191,17 @@ public class SokoBot {
                 char[] moves = { 'u', 'd', 'l', 'r'};
 
                 for(char move: moves){
-                    Node next = moveNode(currentNode, map, move);
+                    Node next = moveNode(currentNode, map, move, deadlockDetector);
 
                     if (next == null)
                         continue;
 
-                    if(isDeadlocked(next, map))
+                    if (deadlockDetector.isDeadlocked(next, map, goalSet))
                         continue;
 
                     if (closedList.contains(next))
                         continue;
 
-                    //set heuristic of next node and add to current list
-                    // 1st Imp is A*, 2nd is GBFS, interchange for testing purposes
-                // next.setH(heuristic.computeHeuristic(next, goals));
                     next.setH(heuristic.computeGBFS(next, goals));
                     openList.add(next);
                 }
@@ -324,7 +216,7 @@ public class SokoBot {
     }
 
 
-
+    //gets the positions of all goals
     private List<Coordinate> getGoalPositions(char[][] map, char[][] items) {
         List<Coordinate> goals = new ArrayList<>();
 
