@@ -74,6 +74,12 @@ public class Deadlock {
                 return true;
             }
 
+            if ((wallAbove && wallLeft) || (wallAbove && wallRight) ||
+                (wallBelow && wallLeft) || (wallBelow && wallRight) ||
+                (wallBelow && wallLeft) || (wallBelow && wallRight)) {
+                return true;
+            }            
+
             boolean boxAbove = node.getBoxes().contains(new Coordinate(x, y - 1));
             // box diagonals 
             boolean boxSouthWest = node.getBoxes().contains(new Coordinate(x - 1, y + 1));
