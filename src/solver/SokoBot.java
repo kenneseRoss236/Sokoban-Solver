@@ -300,14 +300,6 @@ public class SokoBot {
         pw.flush();
     }
 
-    // get influence score
-    private double computeInfluence(Node s, char[][] map) {
-        int x = s.getX();
-        int y = s.getY();
 
-
-
-
-    }
 
 }
