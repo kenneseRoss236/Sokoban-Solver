@@ -126,6 +126,7 @@ public class SokoBot {
 
     //A* solve implementation
     private String solve(char map[][], char items[][]) throws IOException{
+
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
         List<Coordinate> boxes = new ArrayList<>();
@@ -214,7 +215,6 @@ public class SokoBot {
             fileWriter.close();
         }
     }
-
 
     //gets the positions of all goals
     private List<Coordinate> getGoalPositions(char[][] map, char[][] items) {

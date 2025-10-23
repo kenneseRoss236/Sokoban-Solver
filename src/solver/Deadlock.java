@@ -33,6 +33,10 @@ public class Deadlock {
             return true;
         }
 
+        if (hasFreezeDeadlock(node, map, goalSet)){
+			return true;
+		}
+
 //        // Check if any box is on a simple deadlock square
 //        for (Coordinate box : node.getBoxes()) {
 //            if (!goalSet.contains(box)) {
@@ -66,9 +70,9 @@ public class Deadlock {
             boolean wallRight = (map[y][x + 1] == '#');
 
             if ((wallAbove && wallLeft) || (wallAbove && wallRight) ||
-                    (wallBelow && wallLeft) || (wallBelow && wallRight)) {
+                (wallBelow && wallLeft) || (wallBelow && wallRight)) {
                 return true;
-            }
+            }           
         }
         return false;
     }
@@ -146,4 +150,39 @@ public class Deadlock {
 
         return deadlockArr;
     }
+
+	// has freeze deadlock
+	private boolean hasFreezeDeadlock(Node node, char[][] map, Set<Coordinate> goalSet){
+                
+        for (Coordinate box : node.getBoxes()) {
+            int x = box.getX();
+            int y = box.getY();
+
+            if (goalSet.contains(box)) {
+                    continue;
+            }
+
+            boolean boxAbove = node.getBoxes().contains(new Coordinate(x, y - 1));
+            boolean boxBelow = node.getBoxes().contains(new Coordinate(x, y + 1));
+            boolean boxLeft  = node.getBoxes().contains(new Coordinate(x - 1, y));
+            boolean boxRight = node.getBoxes().contains(new Coordinate(x + 1, y));
+
+            // simple horizontal twin box freeze
+            if ((map[y - 1][x] == '#' && map[y - 1][x + 1] == '#' && boxRight) ||
+                (map[y - 1][x] == '#' && map[y - 1][x - 1] == '#' && boxLeft)  ||
+                (map[y + 1][x - 1] == '#' && map[y + 1][x] == '#' && boxLeft)  ||
+                (map[y + 1][x + 1] == '#' && map[y + 1][x] == '#' && boxRight)) {
+                    return true;
+                }         
+            
+            // simple vertical trin box freeze
+            if ((map[y - 1][x + 1] == '#' && map[y][x + 1] == '#' && boxAbove) ||
+                (map[y + 1][x + 1] == '#' && map[y][x + 1] == '#' && boxBelow) ||
+                (map[y - 1][x - 1] == '#' && map[y][x - 1] == '#' && boxAbove) ||
+                (map[y + 1][x - 1] == '#' && map[y][x - 1] == '#' && boxBelow)) {
+                    return true;
+                }
+        }
+        return false;
+	}
 }
