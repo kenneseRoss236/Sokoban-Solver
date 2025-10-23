@@ -166,18 +166,26 @@ public class SokoBot {
         PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getH)); //get heuristic only for gbfs
         Set<String> closedList = new HashSet<>(); //use string as hash
 
-        openList.add(startNode); //override equals works here (check node class)
+        //transposition table
+        Map<String, Double> transpositionTable = new HashMap<>();
+
+        openList.add(startNode); //override equals works here
+        transpositionTable.put(startNode.getStateString(), startNode.getH());
 
         //GBFS logic
             while (!openList.isEmpty()) {
                 //remove first node from priroity queue since thats the one with the lowest cost
                 Node currentNode = openList.poll();
 
-                if (closedList.contains(currentNode.getStateString())) //override hashCode works here
+                //get current key
+                String currentKey = currentNode.getStateString();//override hashCode works here
+
+                //skip if the closed list contains the node
+                if (closedList.contains(currentKey))
                     continue;
 
                 //add current node to visited list
-                closedList.add(currentNode.getStateString());
+                closedList.add(currentKey);
 
                 //game is solved
                 if(isSolved(currentNode, goals)){
@@ -199,11 +207,20 @@ public class SokoBot {
                     if (deadlockDetector.isDeadlocked(next, map, goalSet))
                         continue;
 
+                    String nextKey = next.getStateString();
+                    next.setH(heuristic.computeHeuristic(next, goals));
+
+                    Double previousBest = transpositionTable.get(nextKey);
+
                     //check if visited
-                    if (closedList.contains(next.getStateString()))
+                    if (closedList.contains(nextKey))
                         continue;
 
-                    next.setH(heuristic.computeHeuristic(next, goals));
+                    //check if previous heuristic is better or equal and not null, skip if yes
+                    if (previousBest != null && previousBest <= next.getH())
+                        continue;
+
+                    transpositionTable.put(nextKey, next.getH());
                     openList.add(next);
                 }
             }
