@@ -157,7 +157,7 @@ public class SokoBot {
         // initialize deadlocks and heuristics
         Deadlock deadlockDetector = new Deadlock(map, goals);
         Heuristic heuristic = new Heuristic();
-        Influence influenceTable = new Influence(map, boxes);
+        Influence influenceTable = new Influence(map, boxes, goals);
 
         //initialize starting node
         Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
@@ -211,7 +211,7 @@ public class SokoBot {
                     int toX = next.getX();
                     int toY = next.getY();
 
-                    int influenceScore = influenceTable.getAlternativeScore(toX, toY);
+                    double influenceScore = influenceTable.getAlternativeScore(toX, toY);
 
 
 
@@ -219,7 +219,7 @@ public class SokoBot {
                     if (deadlockDetector.isDeadlocked(next, map, goalSet))
                         continue;
 
-                    if (influenceScore < 2)
+                    if (influenceScore < 4)
                         continue;
 
                     String nextKey = next.getStateString();

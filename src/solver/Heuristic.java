@@ -51,7 +51,8 @@ public class Heuristic {
             double minDistance = Double.MAX_VALUE; // Start with maximum possible distance
             int bestGoalIndex = -1; // Track which goal is the best match
 
-            // Find the closes unassigned goal for this box
+            // Find the closest
+            // unassigned goal for this box
             for (int j = 0; j < sortedGoals.size(); j++) {
 
                 // only consider unassigned goals
