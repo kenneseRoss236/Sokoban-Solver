@@ -1,28 +1,24 @@
 package solver;
 
-
-import java.io.FileWriter;
-import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.*;
 
 public class SokoBot {
 
     public String solveSokobanPuzzle(int width, int height, char[][] mapData, char[][] itemsData) {
+
         String solution = "";
 
-        try {solution = solve(mapData, itemsData);}
-        catch (IOException e) {
-            e.printStackTrace();
-        }
-        finally {return solution;}
+        solution = solve(mapData, itemsData);
 
+        return solution;
     }
 
+    /* GET PATH
+      - trace path helper iterative version
 
-    //trace path method helper
-
-    // iterative version
+      return: path to string in terms of u, d, l, r
+     */
     public String getPath1(Node goalState) {
         StringBuilder path = new StringBuilder();
         Node current = goalState;
@@ -37,12 +33,14 @@ public class SokoBot {
 
     /*  MOVE NODE
         -moves the player in the given direction if the move is valid
-         returns the new node representing the game state after the move
+
 
          Invalid States
           -Player cannot walk through a wall
           -Player can only push one box at a time(player cannot push a box to another box)
           -Player cannot push a box through a wall
+
+          returns the new node representing the game state after the move
      */
     private Node moveNode(Node currentNode, char map[][], char moveDirection, Deadlock deadlock) {
         int dx = 0;
@@ -81,22 +79,24 @@ public class SokoBot {
 
         // if there is no box to push then just make a normall move
         if (boxIndex == -1) {
-            return new Node(nextX, nextY, new ArrayList<>(newBoxes), currentNode, moveDirection, currentNode.getG() + 1);
+            return new Node(nextX, nextY,
+                            new ArrayList<>(newBoxes),
+                            currentNode, moveDirection,
+                         currentNode.getG() + 1); // + 1 is currently not used
         }
 
-        // compute new box position and validate
-        //get coords of box to push
+        // compute new box position and validate and get coords of box to push
         Coordinate boxToPush = newBoxes.get(boxIndex);
         int newBoxX = boxToPush.getX() + dx;
         int newBoxY = boxToPush.getY() + dy;
 
-
-        //bounds check the destination of the box (dapat inbound and not a wall)
+        //bounds check the destination of the box
         if (newBoxY < 0 || newBoxY >= map.length || newBoxX < 0 || newBoxX >= map[0].length)
             return null;
         if (map[newBoxY][newBoxX] == '#')
             return null;
 
+        //set box position to the coordinate if valid
         Coordinate newBoxPos = new Coordinate(newBoxX, newBoxY);
 
         //prune immediately if its a precomputed deadlock
@@ -114,18 +114,23 @@ public class SokoBot {
         // update box position (replace)
         newBoxes.set(boxIndex, newBoxPos);
 
-        //same as a while ago
+        //same return
         return new Node(nextX, nextY, new ArrayList<>(newBoxes), currentNode, moveDirection, currentNode.getG() + 1);
     }
 
-    //check if the game is solved
-    //UPDATED: checks if the hashset of boxes contains all goals and the hashset of goals contains all boxes
+    //check if the game is solved by checking if all goals contain boxes and vice versa
     private boolean isSolved(Node node, List<Coordinate> goals) {
         return new HashSet<>(node.getBoxes()).containsAll(goals) && new HashSet<>(goals).containsAll(node.getBoxes());
     }
 
-    //A* solve implementation
-    private String solve(char map[][], char items[][]) throws IOException{
+    /* SOLVE
+        - GBFS solve implementation
+        - initializes the game state for solving
+        - openList is Frontier || closedList is visited/explored
+
+        returns: getPath1
+     */
+    private String solve(char map[][], char items[][]) {
 
         //Initialize player positions and game state first
         int playerX = -1, playerY = -1;
@@ -158,65 +163,60 @@ public class SokoBot {
         startNode.setH(heuristic.computeHeuristic(startNode, goals)); //actual setHeuristic
 
         //Open and closed list
-        PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getH));
-        Set<Node> closedList = new HashSet<>(); //closed list
+        PriorityQueue<Node> openList = new PriorityQueue<>(Comparator.comparingDouble(Node::getH)); //get heuristic only for gbfs
+        Set<String> closedList = new HashSet<>(); //use string as hash
 
         openList.add(startNode); //override equals works here (check node class)
 
-        System.out.println("Starting position of Bot: \n");
-
-        FileWriter fileWriter = new FileWriter("testcase.txt");
-        PrintWriter printWriter = new PrintWriter(fileWriter);
-
-        try{
+        //GBFS logic
             while (!openList.isEmpty()) {
+                //remove first node from priroity queue since thats the one with the lowest cost
                 Node currentNode = openList.poll();
 
-                //must remove first node from priroity queue since thats the one with the lowest cost
-                if (closedList.contains(currentNode)) //override hashCode works here
+                if (closedList.contains(currentNode.getStateString())) //override hashCode works here
                     continue;
 
-                closedList.add(currentNode);
+                //add current node to visited list
+                closedList.add(currentNode.getStateString());
 
-                printWriter.println("Expanding node:");
-                printNodeState(currentNode, map, printWriter);
-
+                //game is solved
                 if(isSolved(currentNode, goals)){
-                    System.out.println("Boxes: " + boxes);
-                    System.out.println("Goals: " + goals);
-                    System.out.println("solved na bro");
-                return getPath1(currentNode);
+                    return getPath1(currentNode);
                 }
 
                 //Generate Expandable Neighbors/Nodes
                 char[] moves = { 'u', 'd', 'l', 'r'};
 
+                //loop through all moves
                 for(char move: moves){
                     Node next = moveNode(currentNode, map, move, deadlockDetector);
 
+                    //next will be null if invalid move from moveNode
                     if (next == null)
                         continue;
 
+                    //check for deadlocks
                     if (deadlockDetector.isDeadlocked(next, map, goalSet))
                         continue;
 
-                    if (closedList.contains(next))
+                    //check if visited
+                    if (closedList.contains(next.getStateString()))
                         continue;
 
-                    next.setH(heuristic.computeGBFS(next, goals));
+                    next.setH(heuristic.computeHeuristic(next, goals));
                     openList.add(next);
                 }
             }
 
-            return "No Solution"; //placeholder
-
-        } finally {
-            printWriter.close();
-            fileWriter.close();
-        }
+            return "No Solution";
     }
 
-    //gets the positions of all goals
+    /* GET GOALS
+        - gets the positions of all goals
+        - helper function to get the positions of goals in solve()
+
+        return: the list of positions(coordinate) of all goals
+     */
     private List<Coordinate> getGoalPositions(char[][] map, char[][] items) {
         List<Coordinate> goals = new ArrayList<>();
 
@@ -234,6 +234,7 @@ public class SokoBot {
         return goals;
     }
 
+    //for debugging
     private void printNodeState(Node node, char[][] map, PrintWriter pw) {
         // Copy the map so we don't modify the original
         char[][] display = new char[map.length][map[0].length];

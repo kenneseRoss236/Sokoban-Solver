@@ -4,12 +4,12 @@ import java.util.*;
 
 public class Node {
 
-    private final int x, y;              // loc ng bot
-    private final List<Coordinate> boxes;           // loc ng boxes (array of coordinates)
-    private final Node parent;           // previous state
-    private final char move;             // move that led to this state
-    private final int g;                 // cost so far
-    private double h;                       // heauristic placeholder 
+    private final int x, y;                  // location ng bot
+    private final List<Coordinate> boxes;    // location ng boxes (List of coordinates)
+    private final Node parent;               // previous state
+    private final char move;                 // move that led to this state
+    private final int g;                     // cost so far
+    private double h;                        // heuristic placeholder
 
     public Node(int x, int y, List<Coordinate> boxes, Node parent, char move, int g) {
         this.x = x;
@@ -20,15 +20,14 @@ public class Node {
         this.move = move;
         this.g = g;
     }
-//getters and setters
+    //Getters and setters
     public char getMove(){
         return move;
     }
     public Node getParent(){
         return parent;
     }
-//UPDATES
-   //more getters
+
     public int getX() { return x; }
     public int getY() { return y; }
     public List<Coordinate> getBoxes() { return new ArrayList<>(boxes); }
@@ -36,7 +35,7 @@ public class Node {
     public double getH() { return h; }
     public void setH(double h) { this.h = h; } //need setter for heuristics
 
-    //For A* I just used A* formula F() = g() + h()
+    //For A*: formula F() = g() + h()
     public double getF() { return g + h; }
 
     @Override
@@ -49,7 +48,7 @@ public class Node {
         Node other = (Node)object; //typecast
 
         // Player position and box configuration must match
-        return this.x == other.x && this.y == other.y && //player position is x y(player position is same as other node player position)
+        return this.x == other.x && this.y == other.y &&
                 this.boxes.equals(other.boxes); //position of boxes is same as other node positon of boxes
     }
 
@@ -62,6 +61,17 @@ public class Node {
     @Override 
     public String toString() {
         return ("X: " + x + " Y: " + y + " Cost: " + g + " Heuristic: " + h);
+    }
+
+    // for states
+    public String getStateString() {
+        StringBuilder sb = new StringBuilder();
+        sb.append(x).append(",").append(y).append("|");
+
+        for (Coordinate box : boxes) {
+            sb.append(box.getX()).append(",").append(box.getY()).append(";");
+        }
+        return sb.toString();
     }
 }
 

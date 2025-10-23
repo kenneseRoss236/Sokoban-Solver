@@ -5,52 +5,43 @@ import java.util.*;
 
 public class Deadlock {
 
-    private boolean[] simpleDeadlocks;
-    private int width;
-    private int height;
+    private final boolean[] simpleDeadlocks;
+    private final int width;
+    private final int height;
 
+    //constructor
     public Deadlock(char[][] map, List<Coordinate> goals) {
         this.height = map.length;
         this.width = map[0].length;
         this.simpleDeadlocks = computeSimpleDeadlocks(map, goals);
-
-        int deadCount = 0;
-        for (boolean dead : simpleDeadlocks) {
-            if (dead) deadCount++;
-        }
-        //for debugging lng
-        System.out.println("Pre-computed " + deadCount + " simple deadlock squares");
     }
 
+    //return number of simple
     public boolean[] getSimpleDeadlocks() {
         return simpleDeadlocks;
     }
 
-    //
+    //main checker 
     public boolean isDeadlocked(Node node, char[][] map, Set<Coordinate> goalSet) {
-        // Check simple corner deadlocks first (fast)
+        // check corner deadlocks
         if (hasCornerDeadlock(node, map, goalSet)) {
             return true;
         }
-
+        
+        //check freeze deadlocks
         if (hasFreezeDeadlock(node, map, goalSet)){
 			return true;
 		}
 
-//        // Check if any box is on a simple deadlock square
-//        for (Coordinate box : node.getBoxes()) {
-//            if (!goalSet.contains(box)) {
-//                int index = box.getX() + box.getY() * width;
-//                if (index >= 0 && index < simpleDeadlocks.length && simpleDeadlocks[index]) {
-//                    return true;
-//                }
-//            }
-//        }
-
         return false;
     }
+    
+    //HELPER FUNCTIONS
 
-    // Simple corner deadlock
+    /* Simple corner deadlock
+        - checks if box will be pushed into corner
+        return: true if deadlock / false if not
+    */
     private boolean hasCornerDeadlock(Node node, char[][] map, Set<Coordinate> goalSet) {
         for (Coordinate box : node.getBoxes()) {
             int x = box.getX();
@@ -77,38 +68,39 @@ public class Deadlock {
         return false;
     }
 
-    // Compute simple deadlocks
+    /* Compute simple deadlocks
+        -checks for simple deadlocks at the start of the program
+     */
     private boolean[] computeSimpleDeadlocks(char[][] map, List<Coordinate> goals) {
-        boolean[] deadlockArr = new boolean[height * width];
-        Arrays.fill(deadlockArr, true); // Assume all are deadlocked (set all to true, change to false if can be visited)
+        boolean[] deadlockArray = new boolean[height * width];
+        Arrays.fill(deadlockArray, true); // Assume all are deadlocked (set all to true, change to false if can be visited)
 
         // For each goal search all reachable squares
         for (Coordinate goal : goals) {
             boolean[] visited = new boolean[height * width];
             Arrays.fill(visited, true);
 
-            Queue<Coordinate> frontier = new LinkedList<>();
-            frontier.add(goal);
+            Queue<Coordinate> openList = new LinkedList<>();
+            openList.add(goal);
 
-            // for this loop try to expand to all four directions tas
+            // For this loop try to expand to all four directions tas
             // Only move if there’s enough space for a box to be pushed
             // means the immediate square and the square beyond are free
-
-            while (!frontier.isEmpty()) {
-                Coordinate current = frontier.poll();
+            while (!openList.isEmpty()) {
+                Coordinate current = openList.poll();
                 int x = current.getX();
                 int y = current.getY();
                 int index = x + y * width;
 
                 visited[index] = false;
 
-                // Try all four directions check immediate and next
+                // Try all four directions, check immediate and next position
                 // Check left
                 if (x > 1 && visited[x - 1 + y * width]) {
                     char near = map[y][x - 1];
                     char far = map[y][x - 2];
                     if (near != '#' && far != '#') {
-                        frontier.add(new Coordinate(x - 1, y));
+                        openList.add(new Coordinate(x - 1, y));
                     }
                 }
 
@@ -117,7 +109,7 @@ public class Deadlock {
                     char near = map[y][x + 1];
                     char far = map[y][x + 2];
                     if (near != '#' && far != '#') {
-                        frontier.add(new Coordinate(x + 1, y));
+                        openList.add(new Coordinate(x + 1, y));
                     }
                 }
 
@@ -126,7 +118,7 @@ public class Deadlock {
                     char near = map[y - 1][x];
                     char far = map[y - 2][x];
                     if (near != '#' && far != '#') {
-                        frontier.add(new Coordinate(x, y - 1));
+                        openList.add(new Coordinate(x, y - 1));
                     }
                 }
 
@@ -135,7 +127,7 @@ public class Deadlock {
                     char near = map[y + 1][x];
                     char far = map[y + 2][x];
                     if (near != '#' && far != '#') {
-                        frontier.add(new Coordinate(x, y + 1));
+                        openList.add(new Coordinate(x, y + 1));
                     }
                 }
             }
@@ -143,15 +135,17 @@ public class Deadlock {
             // Mark all visited squares as not deadlocked (if di siya reachable
             for (int i = 0; i < height * width; i++) {
                 if (!visited[i]) {
-                    deadlockArr[i] = false;
+                    deadlockArray[i] = false;
                 }
             }
         }
 
-        return deadlockArr;
+        return deadlockArray;
     }
 
-	// has freeze deadlock
+	/* Has freeze deadlock
+	    -checks if boxes will be deadlocked when pushed against another box
+	 */
 	private boolean hasFreezeDeadlock(Node node, char[][] map, Set<Coordinate> goalSet){
                 
         for (Coordinate box : node.getBoxes()) {
@@ -175,7 +169,7 @@ public class Deadlock {
                     return true;
                 }         
             
-            // simple vertical trin box freeze
+            // simple vertical twin box freeze
             if ((map[y - 1][x + 1] == '#' && map[y][x + 1] == '#' && boxAbove) ||
                 (map[y + 1][x + 1] == '#' && map[y][x + 1] == '#' && boxBelow) ||
                 (map[y - 1][x - 1] == '#' && map[y][x - 1] == '#' && boxAbove) ||

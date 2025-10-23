@@ -7,23 +7,25 @@ import java.util.*;
 public class Heuristic {
 
     // compute for h(n)
-    public double computeHeuristic(Node node, List<Coordinate> goals){
-        List<Coordinate> boxes = node.getBoxes();
-        double totalCost = 0.0;
-
-        // Use min-cost matching with priority queues for faster computation
-        totalCost = computeMinCostMatching(boxes, goals);
-
-        return totalCost;
-    }
-
-    //GBFS implementation to test computation speed
-    public double computeGBFS(Node node, List<Coordinate> goals) {
+    public double computeHeuristic(Node node, List<Coordinate> goals) {
         List<Coordinate> boxes = node.getBoxes();
 
+        // base cost
         double totalCost = computeMinCostMatching(boxes, goals);
 
-        return totalCost; 
+        // try adding penalty for boxes not on goals
+        int boxesOffGoal = 0;
+        Set<Coordinate> goalSet = new HashSet<>(goals);
+        for (Coordinate box : boxes) {
+            if (!goalSet.contains(box)) {
+                boxesOffGoal++;
+            }
+        }
+
+        // small penalty to encourage getting boxes on goals
+        totalCost += boxesOffGoal * 0.5;
+
+        return totalCost;
     }
 
     // Min-cost matching using greedy approach with sorting
