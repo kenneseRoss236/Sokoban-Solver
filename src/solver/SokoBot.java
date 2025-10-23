@@ -77,7 +77,7 @@ public class SokoBot {
             }
         }
 
-        // if there is no box to push then just make a normall move
+        // if there is no box to push then just make a normal move
         if (boxIndex == -1) {
             return new Node(nextX, nextY,
                             new ArrayList<>(newBoxes),
@@ -174,7 +174,7 @@ public class SokoBot {
 
         //GBFS logic
             while (!openList.isEmpty()) {
-                //remove first node from priroity queue since thats the one with the lowest cost
+                //remove first node from priority queue since thats the one with the lowest cost
                 Node currentNode = openList.poll();
 
                 //get current key
@@ -195,13 +195,27 @@ public class SokoBot {
                 //Generate Expandable Neighbors/Nodes
                 char[] moves = { 'u', 'd', 'l', 'r'};
 
-                //loop through all moves
+
+
+                //loop through all moves (neighbors)
                 for(char move: moves){
                     Node next = moveNode(currentNode, map, move, deadlockDetector);
 
                     //next will be null if invalid move from moveNode
                     if (next == null)
                         continue;
+
+                    int influence = 0;
+                    double relevanceThreshold = 0.00; // some threshold to cut off relevance of a node to the solution
+
+                    /* Alternatives: higher score, better, more alternatives = prio
+                     * +2 points if possible to push stone
+                     * +1 point if moving s -> n
+                     * +0 if neighbor is wall
+                     */
+
+                    int nx = next.getX();
+                    int ny = next.getY();
 
                     //check for deadlocks
                     if (deadlockDetector.isDeadlocked(next, map, goalSet))
@@ -286,5 +300,14 @@ public class SokoBot {
         pw.flush();
     }
 
+    // get influence score
+    private double computeInfluence(Node s, char[][] map) {
+        int x = s.getX();
+        int y = s.getY();
+
+
+
+
+    }
 
 }
