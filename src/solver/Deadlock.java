@@ -72,23 +72,7 @@ public class Deadlock {
             if ((wallAbove && wallLeft) || (wallAbove && wallRight) ||
                 (wallBelow && wallLeft) || (wallBelow && wallRight)) {
                 return true;
-            }
-
-            if ((wallAbove && wallLeft) || (wallAbove && wallRight) ||
-                (wallBelow && wallLeft) || (wallBelow && wallRight) ||
-                (wallBelow && wallLeft) || (wallBelow && wallRight)) {
-                return true;
-            }            
-
-            boolean boxAbove = node.getBoxes().contains(new Coordinate(x, y - 1));
-            // box diagonals 
-            boolean boxSouthWest = node.getBoxes().contains(new Coordinate(x - 1, y + 1));
-            
-            // advance corners (?) hahhaa
-            if ((wallAbove && map[y - 1][x - 1] == '#' && map[y][x - 2] == '#' && map[y + 1][x - 2] == '#' && boxSouthWest) ||
-                (boxAbove && map[y - 1][x - 1] == '#' && map[y][x - 2] == '#' && map[y + 1][x - 2] == '#' && boxSouthWest)){
-                return true;
-            }
+            }           
         }
         return false;
     }
@@ -183,7 +167,6 @@ public class Deadlock {
             boolean boxLeft  = node.getBoxes().contains(new Coordinate(x - 1, y));
             boolean boxRight = node.getBoxes().contains(new Coordinate(x + 1, y));
 
-
             // simple horizontal twin box freeze
             if ((map[y - 1][x] == '#' && map[y - 1][x + 1] == '#' && boxRight) ||
                 (map[y - 1][x] == '#' && map[y - 1][x - 1] == '#' && boxLeft)  ||
@@ -192,6 +175,7 @@ public class Deadlock {
                     return true;
                 }         
             
+            // simple vertical trin box freeze
             if ((map[y - 1][x + 1] == '#' && map[y][x + 1] == '#' && boxAbove) ||
                 (map[y + 1][x + 1] == '#' && map[y][x + 1] == '#' && boxBelow) ||
                 (map[y - 1][x - 1] == '#' && map[y][x - 1] == '#' && boxAbove) ||
