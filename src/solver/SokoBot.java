@@ -157,6 +157,7 @@ public class SokoBot {
         // initialize deadlocks and heuristics
         Deadlock deadlockDetector = new Deadlock(map, goals);
         Heuristic heuristic = new Heuristic();
+        Influence influenceTable = new Influence(map, boxes);
 
         //initialize starting node
         Node startNode = new Node(playerX, playerY, boxes, null, ' ', 0);
@@ -205,24 +206,24 @@ public class SokoBot {
                     if (next == null)
                         continue;
 
-                    int influence = 0;
-                    double relevanceThreshold = 0.00; // some threshold to cut off relevance of a node to the solution
+                    int fromX = currentNode.getX();
+                    int fromY = currentNode.getY();
+                    int toX = next.getX();
+                    int toY = next.getY();
 
-                    /* Alternatives: higher score, better, more alternatives = prio
-                     * +2 points if possible to push stone
-                     * +1 point if moving s -> n
-                     * +0 if neighbor is wall
-                     */
+                    int influenceScore = influenceTable.getAlternativeScore(toX, toY);
 
-                    int nx = next.getX();
-                    int ny = next.getY();
+
 
                     //check for deadlocks
                     if (deadlockDetector.isDeadlocked(next, map, goalSet))
                         continue;
 
+                    if (influenceScore < 2)
+                        continue;
+
                     String nextKey = next.getStateString();
-                    next.setH(heuristic.computeHeuristic(next, goals));
+                    next.setH(heuristic.computeHeuristic(next, goals) * 1.05);
 
                     Double previousBest = transpositionTable.get(nextKey);
 
@@ -299,7 +300,6 @@ public class SokoBot {
         pw.println("---------------------------");
         pw.flush();
     }
-
 
 
 }
