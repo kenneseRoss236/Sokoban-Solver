@@ -21,9 +21,13 @@ public class Coordinate {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true;
-        if (!(o instanceof Coordinate)) return false;
+        if (this == o)
+            return true;
+        if (!(o instanceof Coordinate))
+            return false;
+
         Coordinate c = (Coordinate) o;
+
         return x == c.x && y == c.y;
     }
 

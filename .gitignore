@@ -3,3 +3,8 @@
 
 # Ignore testcase
 testcase.txt
+
+# IntelliJ IDEA specific
+.idea/
+*.iml
+out/
