@@ -80,9 +80,9 @@ public class SokoBot {
         // if there is no box to push then just make a normal move
         if (boxIndex == -1) {
             return new Node(nextX, nextY,
-                            new ArrayList<>(newBoxes),
-                            currentNode, moveDirection,
-                         currentNode.getG() + 1); // + 1 is currently not used
+                    new ArrayList<>(newBoxes),
+                    currentNode, moveDirection,
+                    currentNode.getG() + 1); // + 1 is currently not used
         }
 
         // compute new box position and validate and get coords of box to push
@@ -174,73 +174,67 @@ public class SokoBot {
         transpositionTable.put(startNode.getStateString(), startNode.getH());
 
         //GBFS logic
-            while (!openList.isEmpty()) {
-                //remove first node from priority queue since thats the one with the lowest cost
-                Node currentNode = openList.poll();
+        while (!openList.isEmpty()) {
+            //remove first node from priority queue since thats the one with the lowest cost
+            Node currentNode = openList.poll();
 
-                //get current key
-                String currentKey = currentNode.getStateString();//override hashCode works here
+            //get current key
+            String currentKey = currentNode.getStateString();//override hashCode works here
 
-                //skip if the closed list contains the node
-                if (closedList.contains(currentKey))
-                    continue;
+            //skip if the closed list contains the node
+            if (closedList.contains(currentKey))
+                continue;
 
-                //add current node to visited list
-                closedList.add(currentKey);
+            //add current node to visited list
+            closedList.add(currentKey);
 
-                //game is solved
-                if(isSolved(currentNode, goals)){
-                    return getPath1(currentNode);
-                }
-
-                //Generate Expandable Neighbors/Nodes
-                char[] moves = { 'u', 'd', 'l', 'r'};
-
-
-
-                //loop through all moves (neighbors)
-                for(char move: moves){
-                    Node next = moveNode(currentNode, map, move, deadlockDetector);
-
-                    //next will be null if invalid move from moveNode
-                    if (next == null)
-                        continue;
-
-                    int fromX = currentNode.getX();
-                    int fromY = currentNode.getY();
-                    int toX = next.getX();
-                    int toY = next.getY();
-
-                    double influenceScore = influenceTable.getAlternativeScore(toX, toY);
-
-
-
-                    //check for deadlocks
-                    if (deadlockDetector.isDeadlocked(next, map, goalSet))
-                        continue;
-
-                    if (influenceScore < 4)
-                        continue;
-
-                    String nextKey = next.getStateString();
-                    next.setH(heuristic.computeHeuristic(next, goals) * 1.05);
-
-                    Double previousBest = transpositionTable.get(nextKey);
-
-                    //check if visited
-                    if (closedList.contains(nextKey))
-                        continue;
-
-                    //check if previous heuristic is better or equal and not null, skip if yes
-                    if (previousBest != null && previousBest <= next.getH())
-                        continue;
-
-                    transpositionTable.put(nextKey, next.getH());
-                    openList.add(next);
-                }
+            //game is solved
+            if(isSolved(currentNode, goals)){
+                return getPath1(currentNode);
             }
 
-            return "No Solution";
+            //Generate Expandable Neighbors/Nodes
+            char[] moves = { 'u', 'd', 'l', 'r'};
+
+            //loop through all moves (neighbors)
+            for(char move: moves){
+                Node next = moveNode(currentNode, map, move, deadlockDetector);
+
+                //next will be null if invalid move from moveNode
+                if (next == null)
+                    continue;
+
+                int fromX = currentNode.getX();
+                int fromY = currentNode.getY();
+                int toX = next.getX();
+                int toY = next.getY();
+
+                double influenceScore = influenceTable.getAlternativeScore(toX, toY);
+
+                //check for deadlocks
+                if (deadlockDetector.isDeadlocked(next, map, goalSet))
+                    continue;
+
+                String nextKey = next.getStateString();
+                next.setH(heuristic.computeHeuristic(next, goals)  - 0.8 * influenceScore);
+
+                Double previousBest = transpositionTable.get(nextKey);
+
+                //check if visited
+                if (closedList.contains(nextKey))
+                    continue;
+
+                //check if previous heuristic is better or equal and not null, skip if yes
+                if (previousBest != null && previousBest <= next.getH())
+                    continue;
+
+                transpositionTable.put(nextKey, next.getH());
+                openList.add(next);
+
+            }
+        }
+
+        return "No Solution";
     }
 
     /* GET GOALS
@@ -265,41 +259,4 @@ public class SokoBot {
         }
         return goals;
     }
-
-    //for debugging
-    private void printNodeState(Node node, char[][] map, PrintWriter pw) {
-        // Copy the map so we don't modify the original
-        char[][] display = new char[map.length][map[0].length];
-        for (int y = 0; y < map.length; y++) {
-            System.arraycopy(map[y], 0, display[y], 0, map[y].length);
-        }
-
-        // Place boxes
-        for (Coordinate box : node.getBoxes()) {
-            int x = box.getX();
-            int y = box.getY();
-            display[y][x] = '$';
-        }
-
-        // Place player
-        display[node.getY()][node.getX()] = '@';
-
-        // Print grid on file
-        for (int y = 0; y < display.length; y++) {
-            for (int x = 0; x < display[y].length; x++) {
-                pw.print(display[y][x]);
-            }
-            pw.println();
-        }
-
-        // Debug info
-        pw.println("g = " + node.getG() +
-                        ", h = " + node.getH() +
-                        ", f = " + node.getF() +
-                        ", move = " + node.getMove());
-        pw.println("---------------------------");
-        pw.flush();
-    }
-
-
 }

@@ -12,10 +12,9 @@ public class Influence {
     public Influence(char[][] map, List<Coordinate> boxes, List<Coordinate> goals) {
         this.height = map.length;
         this.width = map[0].length;
-        this.distanceToNearestGoal = computeDistanceToGoals(goals);
+        this.distanceToNearestGoal = computeDistanceToGoals(goals, map);
         this.alternativeScores = computeInfluenceScores(map, boxes);
     }
-
 
     public double getAlternativeScore(int x, int y) {
         //bounds check copypaste
@@ -29,7 +28,6 @@ public class Influence {
 
         for (int y = 0; y < height; y++) {
             for (int x = 0; x < width; x++) {
-
                 // skip walls influence is 0
                 if (map[y][x] == '#') {
                     influenceMap[x + y * width] = 0;
@@ -67,8 +65,12 @@ public class Influence {
             if (map[ny][nx] == '#')
                 continue; // wall 0 points
 
+            double alternativeScore = 0.0;
+            double connectionScore = computeConnectionScore(map, centerX, centerY, nx, ny);
+
             // check if neighbor has a box
             boolean hasBox = false;
+
             for (Coordinate c : boxes) {
                 if (c.getX() == nx && c.getY() == ny) {
                     hasBox = true;
@@ -80,8 +82,10 @@ public class Influence {
                 // check if that box is pushable
                 int pushX = nx + dir[0];
                 int pushY = ny + dir[1];
+
                 if (pushY >= 0 && pushY < map.length && pushX >= 0 && pushX < map[0].length
                         && map[pushY][pushX] != '#') {
+
                     // not blocked by another box
                     boolean blocked = false;
                     for (Coordinate c : boxes) {
@@ -90,44 +94,75 @@ public class Influence {
                             break;
                         }
                     }
+
                     if (!blocked)
-                        score += 2.0; // pushable box
+                        alternativeScore += 2.0; // pushable box
                 }
             } else {
-                score += 1.0; //
+                alternativeScore += 1.0; //
             }
-
-            score += computeConnectionScore(map, centerX, centerY, nx, ny);
-
-
 
             // if goal skew found, divide alternative by 2, optimal path: the least distance out of neighbors
-            if (distanceToNearestGoal[ny][nx] < distanceToNearestGoal[centerY][centerX]) {
-                score /= 2.0;
+            double currentDistance = distanceToNearestGoal[centerY][centerX];
+            double neighborDistance = distanceToNearestGoal[ny][nx];
+
+            if (neighborDistance < currentDistance) {
+                alternativeScore /= 2.0;
             }
+
+            score += alternativeScore + connectionScore;
         }
+
         return score;
     }
 
-    private double[][] computeDistanceToGoals(List<Coordinate> goals) {
+    private double[][] computeDistanceToGoals(List<Coordinate> goals, char[][] map) {
+
         double[][] distanceToNearestGoal = new double[height][width];
-        // for each row
+
         for (int y = 0; y < height; y++) {
-            // for each col
-            for (int x = 0; x < width; x++) {
-                // init max distance
-                distanceToNearestGoal[y][x] = Double.MAX_VALUE;
-                // find which is the closest goals
-                for (Coordinate goal : goals) {
-                    // get the Manhattan distance from the current square to this goal
-                    double dist = Math.abs(x - goal.getX()) + Math.abs(y - goal.getY()); // Manhattan distance
-                    // If this distance is smaller than the currently stored distance, update it
-                    if (dist < distanceToNearestGoal[y][x]) {
-                        distanceToNearestGoal[y][x] = dist;
-                    }
+            Arrays.fill(distanceToNearestGoal[y], Double.MAX_VALUE);
+        }
+
+        Deque<Coordinate> q = new ArrayDeque<>();
+
+        for (Coordinate goal : goals) {
+            int gx = goal.getX();
+            int gy = goal.getY();
+
+            if (gx >= 0 && gx < width && gy >= 0 && gy < height && map[gy][gx] != '#') {
+                distanceToNearestGoal[gy][gx] = 0;
+                q.add(goal);
+            }
+        }
+
+        int[] dx = {1, -1, 0, 0};
+        int[] dy = {0, 0, 1, -1};
+
+        while (!q.isEmpty()) {
+            Coordinate cur = q.poll();
+            int cx = cur.getX();
+            int cy = cur.getY();
+
+            double currentDistance = distanceToNearestGoal[cy][cx];
+
+            for (int i = 0; i < 4; i++) {
+                int nx = cx + dx[i];
+                int ny = cy + dy[i];
+
+                if (nx < 0 || nx >= width || ny < 0 || ny >= height)
+                    continue;
+
+                if (map[ny][nx] == '#')
+                    continue;
+
+                if (distanceToNearestGoal[ny][nx] > currentDistance + 1) {
+                    distanceToNearestGoal[ny][nx] = currentDistance + 1;
+                    q.add(new Coordinate(nx, ny));
                 }
             }
         }
+
         return distanceToNearestGoal;
     }
 
