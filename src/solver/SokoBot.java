@@ -1,6 +1,5 @@
 package solver;
 
-import java.io.PrintWriter;
 import java.util.*;
 
 public class SokoBot {
@@ -204,8 +203,6 @@ public class SokoBot {
                 if (next == null)
                     continue;
 
-                int fromX = currentNode.getX();
-                int fromY = currentNode.getY();
                 int toX = next.getX();
                 int toY = next.getY();
 

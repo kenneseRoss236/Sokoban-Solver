@@ -14,11 +14,6 @@ public class Coordinate {
     public int getX() { return x; }
     public int getY() { return y; }
 
-    //returns a new coordinate given change dx and dy
-    public Coordinate move(int dx, int dy) {
-        return new Coordinate(x + dx, y + dy);
-    }
-
     @Override
     public boolean equals(Object o) {
         if (this == o)
